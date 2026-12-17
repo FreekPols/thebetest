@@ -61,7 +61,7 @@ function session() {
       worker.onmessage=e=>resolve(e.data);
       worker.onerror=e=>{
         worker?.terminate(); worker=null;
-        resolve({error:e.message || 'Pyodide kon niet laden. Controleer de verbinding.'});
+        resolve({error:e.message || 'Could not load Pyodide. Check your connection.'});
       };
       worker.postMessage(source);
     });
@@ -127,9 +127,9 @@ function render({model,el}) {
     draw(active,busy){
       get('nav').hidden=index!==1;
       get('section').hidden=!active && index!==1;
-      toggle.textContent=active?'Live Code sluiten':'Live Code';
+      toggle.textContent=active?'Close live Code':'Live Code';
       restart.hidden=all.hidden=get('section > div').hidden=!active;
-      restart.textContent=busy?'Stop en herstart':'Herstart Python';
+      restart.textContent=busy?'Stop and restart':'Restart Python';
       input.readOnly=run.disabled=reset.disabled=all.disabled=busy;
       code.style.display=active?'none':oldCode;
     },
@@ -152,7 +152,7 @@ function render({model,el}) {
   toggle.onclick=s.toggle; all.onclick=()=>s.run(); restart.onclick=s.stop;
   run.onclick=()=>s.run(cell);
   reset.onclick=()=>{input.value=original;clear();};
-  input.oninput=()=>{status.textContent='Gewijzigd';};
+  input.oninput=()=>{status.textContent='Changed';};
   input.onkeydown=e=>{
     if(e.shiftKey && e.key==='Enter'){e.preventDefault();s.run(cell);}
   };

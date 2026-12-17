@@ -15,9 +15,9 @@ print(x)
 x * 2
 ```
 
-## Alleen lezen
+## Read only
 
-Deze cel blijft statisch.
+Cell remains static
 
 ```{code-cell} python
 :tags: [disable-execution-cell]
