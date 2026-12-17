@@ -6,6 +6,7 @@ project:
   toc:
     - file: index.ipynb
     - file: markdown.md
+    - file: README.md
 site:
   template: book-theme
   options:
