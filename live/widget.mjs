@@ -61,7 +61,7 @@ function session() {
       worker.onmessage=e=>resolve(e.data);
       worker.onerror=e=>{
         worker?.terminate(); worker=null;
-        resolve({error:e.message || 'Could not load Pyodide. Check your connection.'});
+        resolve({error:e.message || 'Pyodide kon niet laden. Controleer de verbinding.'});
       };
       worker.postMessage(source);
     });
@@ -91,7 +91,9 @@ const pages=globalThis[key]??=new WeakMap();
 function render({model,el}) {
   const host=el.getRootNode().host || el;
   const block=host.nextElementSibling;
-  const code=block?.querySelector('.myst-code');
+  const folded=model.get('hideInput');
+  const source=block?.querySelector('.myst-code');
+  const code=folded ? (block?.querySelector(':scope > details') || source) : source;
   if (!block?.classList.contains(model.get('id')) || !code) return;
   const page=host.closest('article,main') || document.body;
   if (!pages.has(page)) pages.set(page,session());
@@ -109,12 +111,22 @@ function render({model,el}) {
   pre{white-space:pre-wrap;margin:0;border-left:3px solid #159483;overflow-wrap:anywhere}
   aside{color:#bc4330;white-space:pre-wrap;overflow-wrap:anywhere}
   img{max-width:100%}small{font-size:13px}
-  </style><section><nav><button>Live Code</button><button>Execute all</button><button>Restart Python</button></nav>
-  <div><header><button>▶ Execute</button><button>Restore cell</button><small role="status"></small></header>
+  </style><section><nav><button>Live Code</button><button>Alles uitvoeren</button><button>Herstart Python</button></nav>
+  <div><header><button>▶ Uitvoeren</button><button>Herstel cel</button><small role="status"></small></header>
   <textarea spellcheck="false" wrap="off"></textarea><aside></aside><output></output></div></section>`;
   const get=q=>el.querySelector(q);
   const [toggle,all,restart,run,reset]=el.querySelectorAll('button');
   const input=get('textarea'), status=get('small'), out=get('output'), error=get('aside');
+  // Keep the run controls and the result outside the folded editor.
+  let disclosure;
+  if (folded) {
+    disclosure=document.createElement('details');
+    const summary=document.createElement('summary');
+    summary.textContent='Broncode';
+    summary.style.cursor='pointer';
+    input.replaceWith(disclosure);
+    disclosure.append(summary,input);
+  }
   input.value=original;
   input.rows=Math.min(24,Math.max(3,original.split('\n').length+1));
   input.setAttribute('aria-label','Python cel '+index);
@@ -125,22 +137,23 @@ function render({model,el}) {
   }
   const cell={index,input,status,clear,
     draw(active,busy){
+      if (!active && disclosure) disclosure.open=false;
       get('nav').hidden=index!==1;
       get('section').hidden=!active && index!==1;
-      toggle.textContent=active?'Close live Code':'Live Code';
+      toggle.textContent=active?'Live Code sluiten':'Live Code';
       restart.hidden=all.hidden=get('section > div').hidden=!active;
-      restart.textContent=busy?'Stop and restart':'Restart Python';
+      restart.textContent=busy?'Stop en herstart':'Herstart Python';
       input.readOnly=run.disabled=reset.disabled=all.disabled=busy;
       code.style.display=active?'none':oldCode;
     },
     show({lines=[],images=[],error:message}){
       if(message){
-        status.textContent='Error · previous output retained';
+        status.textContent='Fout · eerdere uitvoer behouden';
         error.textContent=[...lines,message].join('\n'); return;
       }
       clear();
       block.style.display='none';
-      status.textContent='Executed';
+      status.textContent='Uitgevoerd';
       if(lines.length){
         const pre=document.createElement('pre');pre.textContent=lines.join('\n');out.append(pre);
       }
@@ -152,7 +165,7 @@ function render({model,el}) {
   toggle.onclick=s.toggle; all.onclick=()=>s.run(); restart.onclick=s.stop;
   run.onclick=()=>s.run(cell);
   reset.onclick=()=>{input.value=original;clear();};
-  input.oninput=()=>{status.textContent='Changed';};
+  input.oninput=()=>{status.textContent='Gewijzigd';};
   input.onkeydown=e=>{
     if(e.shiftKey && e.key==='Enter'){e.preventDefault();s.run(cell);}
   };
