@@ -109,8 +109,8 @@ function render({model,el}) {
   pre{white-space:pre-wrap;margin:0;border-left:3px solid #159483;overflow-wrap:anywhere}
   aside{color:#bc4330;white-space:pre-wrap;overflow-wrap:anywhere}
   img{max-width:100%}small{font-size:13px}
-  </style><section><nav><button>Live Code</button><button>Alles uitvoeren</button><button>Herstart Python</button></nav>
-  <div><header><button>▶ Uitvoeren</button><button>Herstel cel</button><small role="status"></small></header>
+  </style><section><nav><button>Live Code</button><button>Execute all</button><button>Restart Python</button></nav>
+  <div><header><button>▶ Execute</button><button>Restore cell</button><small role="status"></small></header>
   <textarea spellcheck="false" wrap="off"></textarea><aside></aside><output></output></div></section>`;
   const get=q=>el.querySelector(q);
   const [toggle,all,restart,run,reset]=el.querySelectorAll('button');
@@ -135,12 +135,12 @@ function render({model,el}) {
     },
     show({lines=[],images=[],error:message}){
       if(message){
-        status.textContent='Fout · eerdere uitvoer behouden';
+        status.textContent='Error · previous output retained';
         error.textContent=[...lines,message].join('\n'); return;
       }
       clear();
       block.style.display='none';
-      status.textContent='Uitgevoerd';
+      status.textContent='Executed';
       if(lines.length){
         const pre=document.createElement('pre');pre.textContent=lines.join('\n');out.append(pre);
       }
