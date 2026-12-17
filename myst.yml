@@ -1,0 +1,12 @@
+version: 1
+project:
+  title: Live Python
+  plugins:
+    - live/plugin.mjs
+  toc:
+    - file: index.ipynb
+    - file: markdown.md
+site:
+  template: book-theme
+  options:
+    favicon: play.svg
